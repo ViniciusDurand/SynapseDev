@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYNAPSE PROTOCOL</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<div class="cyber-titlebar">
+    <div class="app-title">SYNAPSE_PROTOCOL</div>
+    <div class="window-controls">
+        <button class="win-btn" id="btn-minimize"><i class="fas fa-minus"></i></button>
+        <button class="win-btn" id="btn-maximize"><i class="fas fa-square"></i></button>
+        <button class="win-btn" id="btn-close"><i class="fas fa-times"></i></button>
+    </div>
+</div>
+    <nav class="sidebar">
+        <div class="brand">
+            <span class="brand-highlight title-flicker">SYNAPSE</span><br>
+            <span class="brand-sub title-typing">_PROTOCOL.SYS</span>
+        </div>
+
+        <div class="user-stats">
+            <div class="stats-header">
+                <span class="neon-pink"><i class="fas fa-medal"></i> RANK:</span>
+                <span id="user-level" class="neon-white">1</span>
+            </div>
+            <div class="xp-bar-container">
+                <div id="xp-fill" class="xp-fill"></div>
+            </div>
+            <div class="stats-footer">
+                <span id="user-xp">0</span> / <span id="next-lvl-xp">500</span> XP
+            </div>
+            <div class="stats-info">XP ganho é salvo. Tarefas diárias resetam à meia-noite.</div>
+        </div>
+        
+        <div class="nav-container">
+            <button class="nav-btn active" id="btn-protocolo" onclick="openTab('protocolo', this)" data-locked="false">
+                <span class="btn-text"><i class="fas fa-terminal"></i> Execução_</span>
+                <i class="fas fa-unlock lock-icon" onclick="toggleLock(event, this)"></i>
+            </button>
+            <button class="nav-btn" id="btn-bootcamps" onclick="openTab('bootcamps', this)" data-locked="false">
+                <span class="btn-text"><i class="fas fa-code-branch"></i> Tracker_DIO</span>
+                <i class="fas fa-unlock lock-icon" onclick="toggleLock(event, this)"></i>
+            </button>
+            <button class="nav-btn" id="btn-matriz" onclick="openTab('matriz', this)" data-locked="false">
+                <span class="btn-text"><i class="fas fa-database"></i> Matriz_Core</span>
+                <i class="fas fa-unlock lock-icon" onclick="toggleLock(event, this)"></i>
+            </button>
+            <button class="nav-btn" id="btn-roadmap" onclick="openTab('roadmap', this)" data-locked="false">
+                <span class="btn-text"><i class="fas fa-chart-line"></i> Roadmap_ETA</span>
+                <i class="fas fa-unlock lock-icon" onclick="toggleLock(event, this)"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        
+        <div id="quarantine-overlay" class="quarantine-overlay">
+            <div class="cyber-tape tape-top">WARNING // SYSTEM LOCKED // WARNING // SYSTEM LOCKED // WARNING //</div>
+            <div class="quarantine-msg">
+                <i class="fas fa-lock lock-pulse"></i><br>
+                <span class="neon-pink">ACESSO BARRADO</span>
+                <p>Destranque o módulo no painel lateral para prosseguir.</p>
+            </div>
+            <div class="cyber-tape tape-bottom">WARNING // SYSTEM LOCKED // WARNING // SYSTEM LOCKED // WARNING //</div>
+        </div>
+
+        <div id="pass-modal" class="quarantine-overlay" style="z-index: 200;">
+            <div class="quarantine-msg" style="border-color: var(--tech-blue); box-shadow: 0 0 40px rgba(0, 210, 255, 0.2); width: 350px;">
+                <i class="fas fa-user-secret lock-pulse" style="color: var(--tech-blue); text-shadow: 0 0 20px var(--tech-blue); font-size: 4rem;"></i><br>
+                <span id="pass-title" class="neon-blue" style="font-size: 1.1rem; letter-spacing: 1px; display: block; margin: 20px 0;">INSERIR CHAVE DE ACESSO</span>
+                <input type="password" id="pass-input" onkeydown="if(event.key === 'Enter') processPassword()" style="background: rgba(0,0,0,0.8); border: 1px solid var(--tech-blue); color: var(--tech-blue); padding: 15px; width: 100%; border-radius: 4px; text-align: center; font-family: 'Fira Code', monospace; outline: none; margin-bottom: 20px; font-size: 1.2rem; box-shadow: inset 0 0 10px rgba(0,210,255,0.1);">
+                <div style="display: flex; gap: 15px; justify-content: center;">
+                    <button onclick="processPassword()" class="nav-btn" style="border-color: var(--tech-blue); color: var(--tech-blue); justify-content: center; width: 100%;">OK</button>
+                    <button onclick="closePassModal()" class="nav-btn" style="border-color: var(--tech-pink); color: var(--tech-pink); justify-content: center; width: 100%;">CANCEL</button>
+                </div>
+            </div>
+        </div>
+
+        <section id="protocolo" class="tab-content active">
+            <header class="header-dash">
+                <div class="title-area">
+                    <h2>Protocolo de Operação</h2>
+                    <p class="subtitle">> DATA: <span id="current-date" class="neon-blue">--/--/----</span> // <span id="current-day-text" class="color-pink">---</span></p>
+                </div>
+                <div class="goal-box tech-border">
+                    <p>Meta Diária Base</p>
+                    <span class="tech-text neon-blue">60 Questões</span>
+                </div>
+            </header>
+
+            <div class="grid" id="dias-container">
+                <article class="card day-card" id="day-1">
+                    <div class="card-header drag-handle">
+                        <h3><i class="fas fa-grip-lines"></i> SEG</h3>
+                        <span class="workload">08H_MAX</span>
+                    </div>
+                    <div class="task-list" id="segunda">
+                        <label class="task-item">
+                            <input type="checkbox" id="seg1" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Treino (Hipertrofia)</span>
+                                <span class="task-time">07:30 - 09:00</span>
+                            </div>
+                            <span class="badge b-health">CORE</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="seg2" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">PT: Interpretação</span>
+                                <span class="task-time">09:30 - 11:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="seg3" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">TI: Banco de Dados</span>
+                                <span class="task-time">14:00 - 16:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="seg4" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">UCB: Projetos (Front/UX)</span>
+                                <span class="task-time">19:00 - 21:00</span>
+                            </div>
+                            <span class="badge b-ucb">FACUL</span>
+                        </label>
+                    </div>
+                </article>
+
+                <article class="card day-card" id="day-2">
+                    <div class="card-header drag-handle">
+                        <h3><i class="fas fa-grip-lines"></i> TER</h3>
+                        <span class="workload">08H_MAX</span>
+                    </div>
+                    <div class="task-list" id="terca">
+                        <label class="task-item">
+                            <input type="checkbox" id="ter1" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Treino (Hipertrofia)</span>
+                                <span class="task-time">07:30 - 09:00</span>
+                            </div>
+                            <span class="badge b-health">CORE</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="ter2" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">MAT: Probabilidade</span>
+                                <span class="task-time">09:30 - 11:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="ter3" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">TI: Python / Lógica</span>
+                                <span class="task-time">14:00 - 16:30</span>
+                            </div>
+                            <span class="badge b-dio">BB_DIO</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="ter4" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Atualidades: Era Digital</span>
+                                <span class="task-time">19:00 - 20:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                    </div>
+                </article>
+
+                <article class="card day-card" id="day-3">
+                    <div class="card-header drag-handle">
+                        <h3><i class="fas fa-grip-lines"></i> QUA</h3>
+                        <span class="workload">08H_MAX</span>
+                    </div>
+                    <div class="task-list" id="quarta">
+                        <label class="task-item">
+                            <input type="checkbox" id="qua1" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Treino (Hipertrofia)</span>
+                                <span class="task-time">07:30 - 09:00</span>
+                            </div>
+                            <span class="badge b-health">CORE</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="qua2" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">C. Bancários: SFN</span>
+                                <span class="task-time">09:30 - 11:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="qua3" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">TI: Estrutura de Dados</span>
+                                <span class="task-time">14:00 - 16:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="qua4" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">UCB: Revisão QMEs</span>
+                                <span class="task-time">19:00 - 21:00</span>
+                            </div>
+                            <span class="badge b-ucb">FACUL</span>
+                        </label>
+                    </div>
+                </article>
+
+                <article class="card day-card" id="day-4">
+                    <div class="card-header drag-handle">
+                        <h3><i class="fas fa-grip-lines"></i> QUI</h3>
+                        <span class="workload">08H_MAX</span>
+                    </div>
+                    <div class="task-list" id="quinta">
+                        <label class="task-item">
+                            <input type="checkbox" id="qui1" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Treino (Hipertrofia)</span>
+                                <span class="task-time">07:30 - 09:00</span>
+                            </div>
+                            <span class="badge b-health">CORE</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="qui2" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Mat. Fin: Juros e Taxas</span>
+                                <span class="task-time">09:30 - 11:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="qui3" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">TI: Machine Learning</span>
+                                <span class="task-time">14:00 - 16:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="qui4" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Bootcamp DIO: Prática</span>
+                                <span class="task-time">19:00 - 20:30</span>
+                            </div>
+                            <span class="badge b-dio">DIO</span>
+                        </label>
+                    </div>
+                </article>
+
+                <article class="card day-card" id="day-5">
+                    <div class="card-header drag-handle">
+                        <h3><i class="fas fa-grip-lines"></i> SEX</h3>
+                        <span class="workload">08H_MAX</span>
+                    </div>
+                    <div class="task-list" id="sexta">
+                        <label class="task-item">
+                            <input type="checkbox" id="sex1" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Treino (Hipertrofia)</span>
+                                <span class="task-time">07:30 - 09:00</span>
+                            </div>
+                            <span class="badge b-health">CORE</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="sex2" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">TI: Revisão Geral</span>
+                                <span class="task-time">09:30 - 11:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="sex3" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">C. Bancários: Moeda</span>
+                                <span class="task-time">14:00 - 16:30</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="sex4" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">UCB: Entregas Finais</span>
+                                <span class="task-time">19:00 - 21:00</span>
+                            </div>
+                            <span class="badge b-ucb">FACUL</span>
+                        </label>
+                    </div>
+                </article>
+
+                <article class="card day-card border-neon-pink" id="day-6">
+                    <div class="card-header drag-handle">
+                        <h3 class="neon-pink"><i class="fas fa-grip-lines"></i> SÁB</h3>
+                        <span class="workload bg-pink color-white">PROVA</span>
+                    </div>
+                    <div class="task-list" id="sabado">
+                        <label class="task-item">
+                            <input type="checkbox" id="sab1" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Simulado Completo BB TI</span>
+                                <span class="task-time">09:00 - 13:00</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="sab2" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Correção (Eng. Reversa)</span>
+                                <span class="task-time">15:00 - 17:00</span>
+                            </div>
+                            <span class="badge b-bb">BB_SYS</span>
+                        </label>
+                    </div>
+                </article>
+
+                <article class="card day-card" id="day-0" style="border-top-color: #475569;">
+                    <div class="card-header drag-handle">
+                        <h3 style="color: #94a3b8"><i class="fas fa-grip-lines"></i> DOM</h3>
+                        <span class="workload" style="background: #334155; color: #fff;">OFF</span>
+                    </div>
+                    <div class="task-list" id="domingo">
+                        <label class="task-item">
+                            <input type="checkbox" id="dom1" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Buffer (Cobrir Imprevistos)</span>
+                                <span class="task-time">Manhã</span>
+                            </div>
+                            <span class="badge b-health">FLEX</span>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="dom2" class="task-check daily-task" onchange="completeTask(this)">
+                            <div class="task-info">
+                                <span class="task-name">Descanso Absoluto</span>
+                                <span class="task-time">Tarde / Noite</span>
+                            </div>
+                            <span class="badge b-health">OFF</span>
+                        </label>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="bootcamps" class="tab-content">
+            <header class="header-dash">
+                <div class="title-area">
+                    <h2>Tracker de Bootcamps DIO</h2>
+                    <p class="subtitle">> STATUS: <span class="blink color-blue">SYNCING</span> // Integração LocalStorage Ativa</p>
+                </div>
+            </header>
+
+            <div class="grid">
+                <div class="card bootcamp-section hover-glow-blue">
+                    <div class="card-header">
+                        <h3 class="neon-blue">Randstad - Análise de Dados</h3>
+                        <span class="badge b-dio">PYTHON & ML</span>
+                    </div>
+                    <div class="task-list">
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_r1" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Versionamento: Git e GitHub</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_r2" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Fundamentos: Python, Sintaxe e Tipos</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_r3" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Ciência de Dados: Fundamentos de ML</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_r4" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Prática: Trabalhando com Modelos ML</span></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card bootcamp-section hover-glow-pink">
+                    <div class="card-header">
+                        <h3 class="neon-pink">TOTVS - Engenharia de Dados</h3>
+                        <span class="badge b-dio">DATA_ENG</span>
+                    </div>
+                    <div class="task-list">
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_t1" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Python Avançado: Listas, Tuplas, Dicionários</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_t2" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Dominando Funções e Arquivos em Python</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_t3" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Processos de ETL (Extração, Transf. Carga)</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_t4" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Infraestrutura: Fundamentos de Cloud</span></div>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="card bootcamp-section hover-glow-yellow">
+                    <div class="card-header">
+                        <h3 class="neon-yellow">Klabin - Power BI Dashboards</h3>
+                        <span class="badge b-dio">DATA_VIS</span>
+                    </div>
+                    <div class="task-list">
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_k1" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Base: Introdução à Análise e Excel</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_k2" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Power Query: Limpeza e Transformação</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_k3" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Modelagem Star Schema e Fórmulas DAX</span></div>
+                        </label>
+                        <label class="task-item">
+                            <input type="checkbox" id="bc_k4" class="task-check" onchange="completeTask(this)">
+                            <div class="task-info"><span class="task-name">Storytelling: Criação de Dashboards</span></div>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="matriz" class="tab-content">
+            <header class="header-dash">
+                <div class="title-area">
+                    <h2>Matriz Cesgranrio (Core BB TI)</h2>
+                    <p class="subtitle">> STATUS: <span class="blink">OPTIMIZED</span> // Regra 80/20 Aplicada</p>
+                </div>
+            </header>
+            
+            <div class="grid">
+                <div class="card border-neon-blue hover-glow-blue">
+                    <div class="card-header"><h3 class="neon-blue">TI & Banco de Dados</h3></div>
+                    <ul class="matriz-list">
+                        <li><i class="fas fa-check"></i> SQL (PostgreSQL) e NoSQL (MongoDB)</li>
+                        <li><i class="fas fa-check"></i> Machine Learning (Supervisionado e Não)</li>
+                        <li><i class="fas fa-check"></i> Estrutura de Dados (Pilhas, Filas, Árvores)</li>
+                        <li><i class="fas fa-check"></i> Python Aplicado (Pandas, NumPy, Scikit)</li>
+                    </ul>
+                </div>
+                
+                <div class="card border-neon-pink hover-glow-pink">
+                    <div class="card-header"><h3 class="neon-pink">Conhec. Bancários</h3></div>
+                    <ul class="matriz-list">
+                        <li><i class="fas fa-check"></i> Sistema Financeiro Nacional e SELIC</li>
+                        <li><i class="fas fa-check"></i> Lei de Lavagem de Dinheiro / LGPD</li>
+                        <li><i class="fas fa-check"></i> Garantias: Aval, Fiança, Hipoteca</li>
+                        <li><i class="fas fa-check"></i> Mercado de Câmbio e Crédito</li>
+                    </ul>
+                </div>
+
+                <div class="card border-neon-yellow hover-glow-yellow">
+                    <div class="card-header"><h3 class="neon-yellow">Matemática (Básica e Fin.)</h3></div>
+                    <ul class="matriz-list">
+                        <li><i class="fas fa-check"></i> Estatística: Média, Moda, Desvio Padrão</li>
+                        <li><i class="fas fa-check"></i> Probabilidade Condicional e Bayes</li>
+                        <li><i class="fas fa-check"></i> Lógica Proposicional</li>
+                        <li><i class="fas fa-check"></i> Juros Simples/Compostos e Descontos</li>
+                    </ul>
+                </div>
+
+                <div class="card border-neon-blue hover-glow-blue">
+                    <div class="card-header"><h3 class="neon-blue">Português</h3></div>
+                    <ul class="matriz-list">
+                        <li><i class="fas fa-check"></i> Compreensão e Interpretação de Textos</li>
+                        <li><i class="fas fa-check"></i> Sintaxe da Oração e do Período</li>
+                        <li><i class="fas fa-check"></i> Concordância Verbal e Nominal</li>
+                        <li><i class="fas fa-check"></i> Emprego do Acento (Crase) e Pontuação</li>
+                    </ul>
+                </div>
+
+                <div class="card border-neon-pink hover-glow-pink">
+                    <div class="card-header"><h3 class="neon-pink">Atualidades Financeiras</h3></div>
+                    <ul class="matriz-list">
+                        <li><i class="fas fa-check"></i> Bancos na Era Digital e PIX</li>
+                        <li><i class="fas fa-check"></i> Open Banking e Novos Modelos de Negócio</li>
+                        <li><i class="fas fa-check"></i> Fintechs, Startups e Big Techs</li>
+                        <li><i class="fas fa-check"></i> Blockchain e Criptomoedas</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="roadmap" class="tab-content">
+            <header class="header-dash">
+                <div class="title-area">
+                    <h2>Roadmap & Expectativas</h2>
+                    <p class="subtitle">> STATUS: <span class="blink color-pink">ANALYZING</span> // Projeção da jornada de ~120 dias.</p>
+                </div>
+            </header>
+
+            <div class="roadmap-container">
+                <div class="timeline-item">
+                    <div class="time-marker">Dias 1 a 15</div>
+                    <div class="time-content">
+                        <h4 class="neon-pink">A Fase do Atrito (Adaptação)</h4>
+                        <p>O volume vai parecer assustador. O cérebro vai tentar sabotar a rotina matinal de hipertrofia. O foco aqui não é acertar tudo, mas criar a blindagem disciplinar. A taxa de acertos em TI será baixa no início. <strong>Apenas sobreviva e marque o checkbox.</strong></p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time-marker">Dias 16 a 45</div>
+                    <div class="time-content">
+                        <h4 class="neon-blue">A Desofuscação (Sinergia)</h4>
+                        <p>A mágica acontece: O Python que você aprende na DIO começa a resolver questões da Cesgranrio. O projeto de Front-End/UX da UCB fica óbvio. Você passa a ter uma visão sistêmica. O medo do edital desaparece.</p>
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="time-marker">Dias 46 a 120+</div>
+                    <div class="time-content">
+                        <h4 class="neon-yellow">Estado de Flow (Alta Performance)</h4>
+                        <p>O código vira leitura dinâmica (Trace mental). Simulados aos sábados viram rotina de ajuste fino. As 8h/dia em blocos não cansam mais porque o relógio biológico aceitou a missão. Você chega na prova como Engenheiro.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="analysis-box">
+                <h4><i class="fas fa-robot"></i> Análise do Mentor: Viabilidade Estratégica</h4>
+                <p>O plano é <strong>altamente viável</strong>. Como você já adiantou as demandas pesadas da UCB, gerou um "Buffer Estratégico". O estudo reverso focado em questões (Cesgranrio) otimiza o tempo. A âncora biológica (Treino às 07:30) é a trava de segurança contra procrastinação. <strong>Regra de Ouro:</strong> Nunca falhe o domingo de buffer se a semana atrasar.</p>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
